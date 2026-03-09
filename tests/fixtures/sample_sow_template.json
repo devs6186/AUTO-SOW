@@ -1,0 +1,46 @@
+{
+  "project_name": "",
+  "client_name": "",
+  "project_overview": "",
+  "objectives": "",
+  "scope_of_work": {
+    "in_scope": [],
+    "out_of_scope": []
+  },
+  "deliverables": [],
+  "technical_requirements": {
+    "architecture": "",
+    "frontend_tech_stack": "",
+    "backend_tech_stack": "",
+    "database": "",
+    "infrastructure": ""
+  },
+  "timeline": {
+    "total_duration": "",
+    "phases": []
+  },
+  "milestones": [],
+  "pricing": {
+    "development_cost": "",
+    "infrastructure_cost": "",
+    "training_cost": "",
+    "contingency": "",
+    "total_cost": ""
+  },
+  "payment_terms": [],
+  "service_level_agreements": {
+    "uptime_business_hours": "",
+    "uptime_other_hours": "",
+    "response_time_critical": "",
+    "resolution_time_p1": ""
+  },
+  "support_and_maintenance": {
+    "initial_period": "",
+    "post_launch_cost": ""
+  },
+  "assumptions": [],
+  "risks": [],
+  "acceptance_criteria": [],
+  "client_signatory": "",
+  "vendor_signatory": ""
+}

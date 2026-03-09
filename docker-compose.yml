@@ -1,0 +1,167 @@
+version: "3.9"
+
+x-common-env: &common-env
+  OPENAI_API_KEY: ${OPENAI_API_KEY}
+  OPENAI_API_BASE: ${OPENAI_API_BASE:-https://api.openai.com/v1}
+  OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o}
+  OPENAI_API_VERSION: ${OPENAI_API_VERSION:-}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  DATABASE_URL: postgresql+asyncpg://autosow:autosow@postgres:5432/autosow
+  DATABASE_URL_SYNC: postgresql://autosow:autosow@postgres:5432/autosow
+  REDIS_URL: redis://redis:6379/0
+  CELERY_BROKER_URL: redis://redis:6379/0
+  CELERY_RESULT_BACKEND: redis://redis:6379/0
+  SECRET_KEY: ${SECRET_KEY:-change-me-in-production}
+  STORAGE_BACKEND: ${STORAGE_BACKEND:-local}
+  STORAGE_BASE_PATH: /app/data/storage
+
+services:
+  # ── PostgreSQL ──────────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: autosow-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: autosow
+      POSTGRES_PASSWORD: autosow
+      POSTGRES_DB: autosow
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - autosow-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U autosow"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Redis ───────────────────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: autosow-redis
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    networks:
+      - autosow-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── API ─────────────────────────────────────────────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: autosow-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      <<: *common-env
+    volumes:
+      - ./logs:/app/logs
+      - storage_data:/app/data/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - autosow-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+  # ── Migration runner (one-shot) ─────────────────────────────────────────────
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: autosow-migrate
+    command: alembic upgrade head
+    environment:
+      <<: *common-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - autosow-network
+    restart: "no"
+
+  # ── Celery worker (pipeline queue) ─────────────────────────────────────────
+  worker-pipeline:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: autosow-worker-pipeline
+    command: celery -A app.workers.celery_app worker -Q pipeline,download -c 2 -l info
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+    volumes:
+      - ./logs:/app/logs
+      - storage_data:/app/data/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - autosow-network
+
+  # ── Celery worker (generation queue) ───────────────────────────────────────
+  worker-generation:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: autosow-worker-generation
+    command: celery -A app.workers.celery_app worker -Q generation -c 4 -l info
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+    volumes:
+      - ./logs:/app/logs
+      - storage_data:/app/data/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - autosow-network
+
+  # ── Celery Flower (monitoring UI) ───────────────────────────────────────────
+  flower:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: autosow-flower
+    command: celery -A app.workers.celery_app flower --port=5555
+    restart: unless-stopped
+    ports:
+      - "5555:5555"
+    environment:
+      <<: *common-env
+    depends_on:
+      - redis
+    networks:
+      - autosow-network
+
+volumes:
+  postgres_data:
+  redis_data:
+  storage_data:
+
+networks:
+  autosow-network:
+    driver: bridge

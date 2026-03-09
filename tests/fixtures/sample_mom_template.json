@@ -1,0 +1,23 @@
+{
+  "meeting_title": "",
+  "meeting_date": "",
+  "meeting_time": "",
+  "location": "",
+  "attendees": [],
+  "agenda_items": [],
+  "discussion_points": [],
+  "key_decisions": [],
+  "action_items": [],
+  "action_owners": [],
+  "deadlines": [],
+  "risks_identified": [],
+  "open_questions": [],
+  "follow_up_items": [],
+  "next_meeting": {
+    "date": "",
+    "time": "",
+    "purpose": ""
+  },
+  "prepared_by": "",
+  "distributed_to": []
+}
