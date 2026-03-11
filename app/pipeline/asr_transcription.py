@@ -17,13 +17,11 @@ class ASRResult:
 
 def transcribe(audio_path: str) -> ASRResult:
     """
-    Transcribe *audio_path* using the configured ASR backend.
+    Transcribe *audio_path* using the configured ASR backend (local).
 
     Returns:
         ASRResult with full_text and per-segment details.
     """
-    if settings.use_openai_whisper_api:
-        return _transcribe_openai_api(audio_path)
     return _transcribe_local(audio_path)
 
 
@@ -59,37 +57,6 @@ def _transcribe_local(audio_path: str) -> ASRResult:
         full_text=result.get("text", "").strip(),
         language=result.get("language", "en"),
     )
-
-
-# ── OpenAI Whisper API ─────────────────────────────────────────────────────────
-
-
-def _transcribe_openai_api(audio_path: str) -> ASRResult:
-    from openai import OpenAI
-
-    client = OpenAI(api_key=settings.openai_api_key, base_url=settings.openai_api_base)
-    logger.info("Transcribing %s via OpenAI Whisper API", audio_path)
-
-    with open(audio_path, "rb") as fh:
-        response = client.audio.transcriptions.create(
-            model="whisper-1",
-            file=fh,
-            response_format="verbose_json",
-            timestamp_granularities=["segment"],
-        )
-
-    segments = [
-        {
-            "speaker": "Speaker",
-            "timestamp": _fmt_ts(seg.start),
-            "text": seg.text.strip(),
-        }
-        for seg in (getattr(response, "segments", None) or [])
-        if seg.text.strip()
-    ]
-
-    full_text = getattr(response, "text", "") or ""
-    return ASRResult(segments=segments, full_text=full_text.strip(), language="en")
 
 
 # ── Helpers ────────────────────────────────────────────────────────────────────

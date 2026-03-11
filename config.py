@@ -4,10 +4,8 @@ from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
     # ── LLM (Phase-1, preserved) ───────────────────────────────────────────────
-    openai_api_key: str = ""
-    openai_api_base: str = "https://api.openai.com/v1"
-    openai_model: str = "gpt-4o"
-    openai_api_version: str | None = None
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-2.5-flash"
     log_level: str = "INFO"
 
     # ── Database ───────────────────────────────────────────────────────────────
@@ -52,7 +50,6 @@ class Settings(BaseSettings):
     # ── ASR ────────────────────────────────────────────────────────────────────
     whisper_model: str = "base"             # tiny | base | small | medium | large
     whisper_device: str = "cpu"             # cpu | cuda
-    use_openai_whisper_api: bool = False    # True = OpenAI API; False = local whisper
 
     # ── OCR ────────────────────────────────────────────────────────────────────
     tesseract_cmd: str = "tesseract"

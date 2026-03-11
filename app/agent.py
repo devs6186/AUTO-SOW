@@ -1,7 +1,8 @@
 """Meeting Documentation Agent: LLM orchestration and response parsing."""
 import json
 import re
-from openai import OpenAI, OpenAIError
+from google import genai
+from google.genai.errors import APIError
 
 from app.logging_config import get_logger
 from app.models import EvidenceMapEntry, GenerationResult, MeetingInput
@@ -14,15 +15,9 @@ NEEDS_CONFIRMATION = "Needs Confirmation — Not Found in Meeting Evidence"
 logger = get_logger("app.agent")
 
 
-def _client() -> OpenAI:
-    """Create and return an OpenAI client instance."""
-    kwargs = {
-        "api_key": settings.openai_api_key or "not-set",
-        "base_url": settings.openai_api_base,
-    }
-    if settings.openai_api_version:
-        kwargs["api_version"] = settings.openai_api_version
-    return OpenAI(**kwargs)
+def _client() -> genai.Client:
+    """Create and return a Gemini API client instance."""
+    return genai.Client(api_key=settings.gemini_api_key)
 
 
 def _validate_input(input_data: MeetingInput) -> None:
@@ -117,7 +112,7 @@ def generate(input_data: MeetingInput) -> GenerationResult:
     
     Raises:
         ValueError: If input validation fails.
-        OpenAIError: If LLM API call fails.
+        APIError: If LLM API call fails.
         Exception: For other unexpected errors.
     """
     try:
@@ -131,19 +126,19 @@ def generate(input_data: MeetingInput) -> GenerationResult:
         user = build_user_prompt(input_data)
         client = _client()
         
-        logger.info(f"Calling LLM model: {settings.openai_model}")
+        logger.info(f"Calling LLM model: {settings.gemini_model}")
         
         # Call LLM
-        response = client.chat.completions.create(
-            model=settings.openai_model,
-            messages=[
-                {"role": "system", "content": system},
-                {"role": "user", "content": user},
-            ],
-            temperature=0.2,
+        response = client.models.generate_content(
+            model=settings.gemini_model,
+            contents=user,
+            config=genai.types.GenerateContentConfig(
+                system_instruction=system,
+                temperature=0.2,
+            )
         )
         
-        content = (response.choices[0].message.content or "").strip()
+        content = (response.text or "").strip()
         
         logger.info(f"LLM response received, length: {len(content)}")
         
@@ -160,8 +155,8 @@ def generate(input_data: MeetingInput) -> GenerationResult:
     except ValueError as e:
         logger.error(f"Validation error: {e}")
         raise
-    except OpenAIError as e:
-        logger.error(f"OpenAI API error: {e}")
+    except APIError as e:
+        logger.error(f"Gemini API error: {e}")
         raise
     except Exception as e:
         logger.error(f"Unexpected error during generation: {e}")

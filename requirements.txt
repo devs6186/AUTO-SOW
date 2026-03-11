@@ -6,7 +6,7 @@ pydantic-settings>=2.1.0
 python-multipart>=0.0.6
 httpx>=0.26.0
 python-dotenv>=1.0.0
-openai>=1.12.0
+google-genai>=0.3.0
 
 # ── Phase-2: Database ─────────────────────────────────────────────────────────
 sqlalchemy>=2.0.0
@@ -24,8 +24,6 @@ redis>=5.0.0
 
 # ── Phase-2: Media processing ─────────────────────────────────────────────────
 # ffmpeg must be installed at OS level (apt/brew/chocolatey)
-# openai-whisper is optional: pip install openai-whisper
-# For local Whisper: openai-whisper>=20231117
 # For OpenCV frame extraction:
 opencv-python-headless>=4.9.0
 numpy>=1.24.0

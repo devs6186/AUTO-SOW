@@ -27,17 +27,17 @@ if not exist ".env" (
     echo Copying .env.example to .env...
     copy .env.example .env
     echo.
-    echo Please edit .env and add your OPENAI_API_KEY before running the application.
+    echo Please edit .env and add your GEMINI_API_KEY before running the application.
     echo.
     pause
     exit /b 1
 )
 
 REM Check if API key is set
-findstr /C:"your-api-key" .env >nul
+findstr /C:"your-gemini-api-key" .env >nul
 if %errorlevel% equ 0 (
     echo.
-    echo WARNING: OPENAI_API_KEY not configured in .env file!
+    echo WARNING: GEMINI_API_KEY not configured in .env file!
     echo Please edit .env and set your API key.
     echo.
     pause

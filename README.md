@@ -71,7 +71,7 @@ Auto-SOW/
 │   │   ├── orchestrator.py        Drives the full recording → transcript + OCR flow
 │   │   ├── recording_ingest.py    Download URL → storage backend
 │   │   ├── audio_extraction.py    ffmpeg subprocess wrapper → WAV
-│   │   ├── asr_transcription.py   Whisper local model or OpenAI Whisper API
+│   │   ├── asr_transcription.py   Whisper local model
 │   │   ├── slide_detection.py     OpenCV histogram-diff scene change detection
 │   │   ├── frame_extraction.py    Uniform frame sampling fallback
 │   │   ├── ocr_processing.py      pytesseract image_to_string per frame
@@ -289,9 +289,8 @@ Key variables (full list in `.env.example`):
 
 ```bash
 # LLM — currently configured for Google Gemini
-OPENAI_API_KEY=your-key
-OPENAI_API_BASE=https://generativelanguage.googleapis.com/v1beta/openai/
-OPENAI_MODEL=gemini-2.0-flash
+GEMINI_API_KEY=your-key
+GEMINI_MODEL=gemini-2.5-flash
 
 # Database
 DATABASE_URL=postgresql+asyncpg://autosow:autosow@localhost:5432/autosow
@@ -308,9 +307,8 @@ SECRET_KEY=change-me-32-chars-minimum
 STORAGE_BACKEND=local
 STORAGE_BASE_PATH=./data/storage
 
-# ASR  (false = local Whisper model; true = OpenAI Whisper API)
+# ASR
 WHISPER_MODEL=base
-USE_OPENAI_WHISPER_API=false
 
 # Pipeline
 MAX_FRAMES_PER_RECORDING=50
@@ -338,7 +336,6 @@ pytest tests/ -v --cov=app --cov-report=html   # with coverage
 |-----------|---------|---------|
 | `ffmpeg` | `audio_extraction.py` | `apt install ffmpeg` / `brew install ffmpeg` / `choco install ffmpeg` |
 | `tesseract` | `ocr_processing.py` | `apt install tesseract-ocr` / `brew install tesseract` |
-| `openai-whisper` | `asr_transcription.py` (local mode) | `pip install openai-whisper` |
 | PostgreSQL | database | docker-compose or system install |
 | Redis | Celery broker | docker-compose or system install |
 

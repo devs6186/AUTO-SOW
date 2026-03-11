@@ -30,15 +30,15 @@ if [ ! -f ".env" ]; then
     echo "Copying .env.example to .env..."
     cp .env.example .env
     echo ""
-    echo "Please edit .env and add your OPENAI_API_KEY before running the application."
+    echo "Please edit .env and add your GEMINI_API_KEY before running the application."
     echo ""
     exit 1
 fi
 
 # Check if API key is set
-if grep -q "your-api-key" .env; then
+if grep -q "your-gemini-api-key" .env; then
     echo ""
-    echo "WARNING: OPENAI_API_KEY not configured in .env file!"
+    echo "WARNING: GEMINI_API_KEY not configured in .env file!"
     echo "Please edit .env and set your API key."
     echo ""
     exit 1

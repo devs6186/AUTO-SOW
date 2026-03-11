@@ -51,5 +51,5 @@ def build_user_prompt(input_data: "MeetingInput") -> str:
         lines.append("")
 
     lines.append("---")
-    lines.append("Respond with exactly four blocks as specified. If transcript is insufficient, respond only with: Insufficient verifiable meeting evidence to generate compliant SOW/MOM.")
+    lines.append("Respond with exactly four blocks as specified. Even if the meeting evidence is short or incomplete, do your best to generate the SOW and MOM blocks using the available context. Use 'Needs Confirmation' generously for missing fields.")
     return "\n".join(lines)

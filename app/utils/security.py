@@ -10,16 +10,12 @@ from pydantic import BaseModel
 
 from config import settings
 
-_pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+_pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
 _oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/token")
-
-
-# ── Password helpers ───────────────────────────────────────────────────────────
 
 
 def hash_password(plain: str) -> str:
     return _pwd_context.hash(plain)
-
 
 def verify_password(plain: str, hashed: str) -> bool:
     return _pwd_context.verify(plain, hashed)

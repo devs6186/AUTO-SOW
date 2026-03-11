@@ -16,7 +16,7 @@ This guide covers deployment options and best practices for Auto-SOW.
 
 - Python 3.11 or higher
 - pip package manager
-- OpenAI API key (or compatible)
+- Gemini API key (or compatible)
 
 ### Setup
 
@@ -77,9 +77,8 @@ docker build -t autosow:latest .
 docker run -d \
   --name autosow \
   -p 8000:8000 \
-  -e OPENAI_API_KEY=your-api-key \
-  -e OPENAI_API_BASE=https://api.openai.com/v1 \
-  -e OPENAI_MODEL=gpt-4o \
+  -e GEMINI_API_KEY=your-api-key \
+  -e GEMINI_MODEL=gemini-2.5-flash \
   -v $(pwd)/logs:/app/logs \
   autosow:latest
 ```
@@ -87,13 +86,10 @@ docker run -d \
 ### Environment Variables
 
 Required variables:
-- `OPENAI_API_KEY` - Your OpenAI API key
-- `OPENAI_API_BASE` - API base URL (default: https://api.openai.com/v1)
-- `OPENAI_MODEL` - Model to use (default: gpt-4o)
+- `GEMINI_API_KEY` - Your Gemini API key
+- `GEMINI_MODEL` - Model to use (default: gemini-2.5-flash)
 
-Optional variables:
-- `OPENAI_API_VERSION` - API version (for Azure)
-- `LOG_LEVEL` - Logging level (default: INFO)
+
 
 ### Docker Compose Configuration
 
@@ -108,9 +104,8 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - OPENAI_API_KEY=${OPENAI_API_KEY}
-      - OPENAI_API_BASE=${OPENAI_API_BASE}
-      - OPENAI_MODEL=${OPENAI_MODEL}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - GEMINI_MODEL=${GEMINI_MODEL}
     volumes:
       - ./logs:/app/logs
     restart: unless-stopped
@@ -132,9 +127,8 @@ services:
    - Port: 8080
 
 3. **Add environment variables:**
-   - `OPENAI_API_KEY`
-   - `OPENAI_API_BASE`
-   - `OPENAI_MODEL`
+   - `GEMINI_API_KEY`
+   - `GEMINI_MODEL`
 
 #### Option 2: AWS ECS/Fargate
 
@@ -173,7 +167,7 @@ docker push <account-id>.dkr.ecr.us-east-1.amazonaws.com/autosow:latest
       ],
       "environment": [
         {
-          "name": "OPENAI_API_KEY",
+          "name": "GEMINI_API_KEY",
           "value": "your-key"
         }
       ],
@@ -210,7 +204,7 @@ gcloud run deploy autosow \
   --platform managed \
   --region us-central1 \
   --allow-unauthenticated \
-  --set-env-vars OPENAI_API_KEY=your-key,OPENAI_MODEL=gpt-4o
+  --set-env-vars GEMINI_API_KEY=your-key,GEMINI_MODEL=gemini-2.5-flash
 ```
 
 #### Google Cloud Run (YAML)
@@ -228,7 +222,7 @@ spec:
           ports:
             - containerPort: 8000
           env:
-            - name: OPENAI_API_KEY
+            - name: GEMINI_API_KEY
               value: "your-key"
 ```
 
@@ -248,8 +242,8 @@ az container create \
   --dns-name-label autosow-unique \
   --ports 8000 \
   --environment-variables \
-    OPENAI_API_KEY=your-key \
-    OPENAI_MODEL=gpt-4o
+    GEMINI_API_KEY=your-key \
+    GEMINI_MODEL=gemini-2.5-flash
 ```
 
 #### Azure Container Apps
@@ -263,7 +257,7 @@ az containerapp create \
   --environment autosow-env \
   --target-port 8000 \
   --ingress external \
-  --env-vars OPENAI_API_KEY=secretref:openai-key
+  --env-vars GEMINI_API_KEY=secretref:gemini-key
 ```
 
 ### Kubernetes Deployment
@@ -291,11 +285,11 @@ spec:
           ports:
             - containerPort: 8000
           env:
-            - name: OPENAI_API_KEY
+            - name: GEMINI_API_KEY
               valueFrom:
                 secretKeyRef:
                   name: autosow-secrets
-                  key: openai-api-key
+                  key: gemini-api-key
           resources:
             requests:
               memory: "512Mi"
@@ -334,7 +328,7 @@ metadata:
   name: autosow-secrets
 type: Opaque
 stringData:
-  openai-api-key: "your-api-key"
+  gemini-api-key: "your-api-key"
 ```
 
 #### Helm Chart
@@ -354,8 +348,8 @@ service:
   port: 80
 
 env:
-  openaiApiKey: ""  # Set via --set or secrets
-  openaiModel: "gpt-4o"
+  geminiApiKey: ""  # Set via --set or secrets
+  geminiModel: "gemini-2.5-flash"
   logLevel: "INFO"
 
 resources:
@@ -370,7 +364,7 @@ resources:
 Install:
 ```bash
 helm install autosow ./helm/autosow \
-  --set env.openaiApiKey=your-key
+  --set env.geminiApiKey=your-key
 ```
 
 ## Production Checklist

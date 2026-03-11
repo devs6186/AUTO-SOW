@@ -1,6 +1,7 @@
 """FastAPI app for the Meeting Documentation Agent."""
 import json
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.staticfiles import StaticFiles
 from fastapi.responses import PlainTextResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -135,3 +136,6 @@ def generate_documents_json(input_data: MeetingInput) -> GenerationResult:
     except Exception as e:
         logger.error(f"Error in /generate/json: {e}")
         raise HTTPException(status_code=500, detail=str(e))
+
+# Mount the static frontend mapping to '/'
+app.mount("/", StaticFiles(directory="frontend", html=True), name="frontend")

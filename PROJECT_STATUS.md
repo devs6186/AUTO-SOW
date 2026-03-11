@@ -108,8 +108,7 @@ The Auto-SOW (Enterprise Meeting Documentation Agent) project has been fully com
 
 ### Technical Features
 - ✅ Async FastAPI server
-- ✅ OpenAI API integration
-- ✅ Azure OpenAI support
+- ✅ Gemini API integration
 - ✅ Custom LLM endpoint support
 - ✅ Structured JSON output
 - ✅ Plain text output
@@ -197,7 +196,7 @@ autosow/
 ### 1. Setup Environment
 ```bash
 cp .env.example .env
-# Edit .env and add your OPENAI_API_KEY
+# Edit .env and add your GEMINI_API_KEY
 ```
 
 ### 2. Install Dependencies
@@ -224,7 +223,7 @@ scripts\run_tests.bat
 
 ## Next Steps for Users
 
-1. **Configure API Key**: Add your OpenAI API key to `.env`
+1. **Configure API Key**: Add your Gemini API key to `.env`
 2. **Run the Application**: Use startup scripts or `python main.py`
 3. **Test Endpoints**: Try `/health` and `/generate` endpoints
 4. **Review Documentation**: Check `docs/` folder for examples

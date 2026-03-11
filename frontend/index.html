@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AUTO-SOW | Meeting Documentation Agent</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-container">
+                <div class="logo-orb"></div>
+                <h1>AUTO-<span>SOW</span></h1>
+            </div>
+            <p class="subtitle">Enterprise Meeting Documentation Agent</p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-layout">
+            <!-- Left Panel: Inputs -->
+            <section class="panel input-panel">
+                <div class="panel-header">
+                    <h2>Meeting Inputs</h2>
+                    <span class="status-badge">Ready</span>
+                </div>
+
+                <form id="generate-form">
+                    <div class="form-group">
+                        <label for="transcript">Meeting Transcript <span class="required">*</span></label>
+                        <textarea id="transcript" name="transcript" rows="8" placeholder="Paste the native meeting transcript here..." required></textarea>
+                        <p class="helper-text">Full transcript from Zoom, Teams, or local recording.</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ocr-texts">Screenshot OCR Texts (Optional)</label>
+                        <textarea id="ocr-texts" name="ocr-texts" rows="3" placeholder='e.g., ["Text from slide 1", "Text from slide 2"]'></textarea>
+                        <p class="helper-text">Enter as a JSON array of strings.</p>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group half">
+                            <label for="template-sow">SOW Template Setup</label>
+                            <textarea id="template-sow" name="template-sow" rows="4" placeholder='{"project_name": "", "budget": ""}'></textarea>
+                        </div>
+                        <div class="form-group half">
+                            <label for="template-mom">MOM Template Setup</label>
+                            <textarea id="template-mom" name="template-mom" rows="4" placeholder='{"attendees": "", "decisions": ""}'></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-group toggle-group">
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="approved-client" name="approved-client">
+                            <span class="slider round"></span>
+                        </label>
+                        <span class="toggle-label">Approved for Client Delivery</span>
+                    </div>
+
+                    <button type="submit" id="generate-btn" class="primary-btn">
+                        <span class="btn-text">Generate Documents</span>
+                        <div class="spinner hidden"></div>
+                    </button>
+                    <div id="error-message" class="error-msg hidden"></div>
+                </form>
+            </section>
+
+            <!-- Right Panel: Outputs -->
+            <section class="panel output-panel">
+                <div class="panel-header">
+                    <h2>Generated Results</h2>
+                    <div id="status-indicator" class="status-indicator hidden">
+                        <span class="dot"></span>
+                        <span class="status-text">Internal Review Required</span>
+                    </div>
+                </div>
+
+                <div class="output-content">
+                    <!-- Empty State -->
+                    <div id="empty-state" class="empty-state">
+                        <div class="empty-icon">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                        </div>
+                        <h3>No Documents Generated Yet</h3>
+                        <p>Provide a meeting transcript and configure your templates to generate the SOW, MOM, and associated evidence map.</p>
+                    </div>
+
+                    <!-- Results State -->
+                    <div id="results-state" class="results-state hidden">
+                        <div class="tabs">
+                            <button class="tab-btn active" data-target="tab-sow">SOW Document</button>
+                            <button class="tab-btn" data-target="tab-mom">MOM Document</button>
+                            <button class="tab-btn" data-target="tab-questions">Reviewer Questions</button>
+                            <button class="tab-btn" data-target="tab-evidence">Evidence Map</button>
+                        </div>
+
+                        <div class="tab-content-container">
+                            <!-- SOW Tab -->
+                            <div id="tab-sow" class="tab-pane active">
+                                <div class="pane-actions">
+                                    <button class="copy-btn" data-source="content-sow">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                                        Copy
+                                    </button>
+                                </div>
+                                <div id="content-sow" class="markdown-body"></div>
+                            </div>
+
+                            <!-- MOM Tab -->
+                            <div id="tab-mom" class="tab-pane">
+                                <div class="pane-actions">
+                                    <button class="copy-btn" data-source="content-mom">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                                        Copy
+                                    </button>
+                                </div>
+                                <div id="content-mom" class="markdown-body"></div>
+                            </div>
+
+                            <!-- Questions Tab -->
+                            <div id="tab-questions" class="tab-pane">
+                                <div class="pane-actions">
+                                    <button class="copy-btn" data-source="content-questions">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                                        Copy
+                                    </button>
+                                </div>
+                                <div id="content-questions" class="markdown-body"></div>
+                            </div>
+
+                            <!-- Evidence Tab -->
+                            <div id="tab-evidence" class="tab-pane">
+                                <div class="pane-actions">
+                                    <button class="copy-btn" data-source="content-evidence">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                                        Copy JSON
+                                    </button>
+                                </div>
+                                <pre><code id="content-evidence" class="language-json"></code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

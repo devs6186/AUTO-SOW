@@ -29,7 +29,7 @@ Auto-SOW is an enterprise-grade FastAPI application that generates Statement of 
          ▼
 ┌─────────────────┐
 │   LLM API       │
-│  (OpenAI/Azure) │
+│    (Gemini)     │
 └─────────────────┘
 ```
 
@@ -65,7 +65,7 @@ Auto-SOW is an enterprise-grade FastAPI application that generates Statement of 
 - Error handling
 
 **Key Functions:**
-- `_client()` - Create OpenAI client
+- `_client()` - Create Gemini client
 - `_validate_input()` - Validate meeting input
 - `generate()` - Main generation function
 - `_parse_four_blocks()` - Parse LLM response
@@ -88,7 +88,7 @@ Auto-SOW is an enterprise-grade FastAPI application that generates Statement of 
 ### 5. Configuration (`config.py`)
 
 **Settings:**
-- OpenAI API configuration
+- Gemini API configuration
 - Model selection
 - API version
 - Logging level
@@ -206,7 +206,7 @@ approved_for_client: [true/false]
 ### LLM Settings
 
 - **Temperature:** 0.2 (low for consistency)
-- **Model:** Configurable (default: gpt-4o)
+- **Model:** Configurable (default: gemini-2.5-flash)
 - **Response Format:** Structured text with four blocks
 
 ### Error Handling

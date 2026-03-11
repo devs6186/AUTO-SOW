@@ -85,7 +85,6 @@ class TestOCRProcessing:
 class TestASRTranscription:
     @patch("app.pipeline.asr_transcription.settings")
     def test_transcribe_dispatches_local(self, mock_settings):
-        mock_settings.use_openai_whisper_api = False
         mock_settings.whisper_model = "base"
         mock_settings.whisper_device = "cpu"
 
